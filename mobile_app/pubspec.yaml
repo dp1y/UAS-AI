@@ -37,7 +37,7 @@ dependencies:
   age_yolo_core:
     path: rust_builder
   flutter_rust_bridge: 2.13.0
-  camera: ^0.11.0+2
+  camera: ^0.12.2
   image_picker: ^1.1.2
   permission_handler: ^11.3.1
 
