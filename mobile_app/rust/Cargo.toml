@@ -1,0 +1,20 @@
+[package]
+name = "age_yolo_core"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+flutter_rust_bridge = "=2.13.0"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+tract-onnx = "0.23"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
