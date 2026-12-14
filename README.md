@@ -1,12 +1,12 @@
 # UAS-AI
 
-Aplikasi Android buat deteksi wajah dan klasifikasi kelayakan usia penonton film kategori 13+ (Under_13 vs 13_Plus) pakai YOLO11n
+Sistem Deteksi Wajah dan Klasifikasi Kelayakan Usia Penonton Film Kategori 13+ Berbasis YOLO
 
 ## Gambaran Sistem
 
-- Model: Ultralytics YOLO11n dilatih di UTKFace (3.000 gambar seimbang, auto-label MediaPipe, split 80/20) lalu diekspor ke ONNX opset 12 (`best.onnx`, 10.66 MB).
+- Model: Ultralytics YOLO11n dilatih di UTKFace (3.000 gambar seimbang, auto-label MediaPipe, split 80/20)
 - Inference engine: ditulis di Rust (`tract-onnx` + `image`) dan disambung ke Flutter pakai `flutter_rust_bridge`, jalan offline di HP tanpa server.
-- UI Android (Flutter): 2 halaman saja, halaman scanner (live camera / pilih galeri, bounding box, banner status akses, tombol freeze/capture, switch kamera) dan halaman pengaturan + log (slider confidence/IoU dan riwayat deteksi).
+- UI Android (Flutter): 2 halaman, halaman scanner (live camera / pilih galeri, bounding box, banner status akses, tombol freeze/capture, switch kamera) dan halaman pengaturan + log (slider confidence/IoU dan riwayat deteksi).
 - Aturan akses: kalau ada minimal 1 wajah `Under_13` di frame, status langsung `AKSES DITOLAK / WAJIB PENDAMPING` + getar.
 
 ## Struktur Folder
