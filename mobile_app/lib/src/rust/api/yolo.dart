@@ -7,14 +7,19 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `decode_yolo_output`, `iou`, `letterbox_to_tensor`, `nms`, `run_inference`, `yuv420_to_rgb`
-// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `LetterboxMeta`
+// These functions are ignored because they are not marked as `pub`: `classify_age`, `crop_face_to_cls_tensor`, `decode_face_output`, `iou`, `letterbox_to_tensor`, `load_onnx_model`, `nms`, `run_inference`, `yuv420_to_rgb`
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `LetterboxMeta`, `Models`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `fmt`
 
-/// Memuat model YOLO ONNX (`best.onnx`) ke `tract-onnx`, mengoptimalkan graf komputasi,
-/// dan menyimpannya di `OnceLock` untuk inferensi berulang.
-Future<void> initModel({required List<int> modelBytes}) =>
-    RustLib.instance.api.crateApiYoloInitModel(modelBytes: modelBytes);
+/// Memuat 2 model YOLO11n ONNX: detektor wajah multi-skala (`face_det.onnx`)
+/// dan klasifier usia biner 13+ (`age_cls.onnx`) ke `tract-onnx`.
+Future<void> initModels({
+  required List<int> faceModelBytes,
+  required List<int> ageModelBytes,
+}) => RustLib.instance.api.crateApiYoloInitModels(
+  faceModelBytes: faceModelBytes,
+  ageModelBytes: ageModelBytes,
+);
 
 bool isModelLoaded() => RustLib.instance.api.crateApiYoloIsModelLoaded();
 

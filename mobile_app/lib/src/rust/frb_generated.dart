@@ -69,7 +69,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1062886018;
+  int get rustContentHash => -1934355599;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -104,7 +104,10 @@ abstract class RustLibApi extends BaseApi {
 
   Future<void> crateApiYoloInitApp();
 
-  Future<void> crateApiYoloInitModel({required List<int> modelBytes});
+  Future<void> crateApiYoloInitModels({
+    required List<int> faceModelBytes,
+    required List<int> ageModelBytes,
+  });
 
   bool crateApiYoloIsModelLoaded();
 }
@@ -261,12 +264,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "init_app", argNames: []);
 
   @override
-  Future<void> crateApiYoloInitModel({required List<int> modelBytes}) {
+  Future<void> crateApiYoloInitModels({
+    required List<int> faceModelBytes,
+    required List<int> ageModelBytes,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_list_prim_u_8_loose(modelBytes, serializer);
+          sse_encode_list_prim_u_8_loose(faceModelBytes, serializer);
+          sse_encode_list_prim_u_8_loose(ageModelBytes, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -278,15 +285,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_unit,
           decodeErrorData: sse_decode_String,
         ),
-        constMeta: kCrateApiYoloInitModelConstMeta,
-        argValues: [modelBytes],
+        constMeta: kCrateApiYoloInitModelsConstMeta,
+        argValues: [faceModelBytes, ageModelBytes],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiYoloInitModelConstMeta =>
-      const TaskConstMeta(debugName: "init_model", argNames: ["modelBytes"]);
+  TaskConstMeta get kCrateApiYoloInitModelsConstMeta => const TaskConstMeta(
+    debugName: "init_models",
+    argNames: ["faceModelBytes", "ageModelBytes"],
+  );
 
   @override
   bool crateApiYoloIsModelLoaded() {

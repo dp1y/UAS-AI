@@ -25,7 +25,8 @@ class ScannerScreen extends StatefulWidget {
 
 class _ScannerScreenState extends State<ScannerScreen>
     with WidgetsBindingObserver {
-  static const String _modelAssetPath = 'assets/models/best.onnx';
+  static const String _faceModelAssetPath = 'assets/models/face_det.onnx';
+  static const String _ageModelAssetPath = 'assets/models/age_cls.onnx';
 
   _ScanMode _mode = _ScanMode.liveCamera;
 
@@ -87,12 +88,17 @@ class _ScannerScreenState extends State<ScannerScreen>
 
   Future<void> _loadModel() async {
     try {
-      final byteData = await rootBundle.load(_modelAssetPath);
-      final bytes = byteData.buffer.asUint8List(
-        byteData.offsetInBytes,
-        byteData.lengthInBytes,
+      final faceData = await rootBundle.load(_faceModelAssetPath);
+      final ageData = await rootBundle.load(_ageModelAssetPath);
+      final faceBytes = faceData.buffer.asUint8List(
+        faceData.offsetInBytes,
+        faceData.lengthInBytes,
       );
-      await initModel(modelBytes: bytes);
+      final ageBytes = ageData.buffer.asUint8List(
+        ageData.offsetInBytes,
+        ageData.lengthInBytes,
+      );
+      await initModels(faceModelBytes: faceBytes, ageModelBytes: ageBytes);
       if (!mounted) return;
       setState(() {
         _modelReady = true;
@@ -103,7 +109,7 @@ class _ScannerScreenState extends State<ScannerScreen>
       setState(() {
         _modelReady = false;
         _modelError =
-            'Model $_modelAssetPath belum tersedia. Jalankan Colab & salin best.onnx ke assets/models/.';
+            'Model ONNX belum tersedia di assets/models/ (face_det.onnx & age_cls.onnx).';
       });
     }
   }
@@ -307,7 +313,7 @@ class _ScannerScreenState extends State<ScannerScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Tersimpan ke Log ($source · ${accessShortLabel(_status)} · $_inferenceMs ms)',
+          'Tersimpan ke Log ($source · ${accessShortLabel(_status)})',
         ),
         duration: const Duration(seconds: 2),
       ),
@@ -334,7 +340,11 @@ class _ScannerScreenState extends State<ScannerScreen>
   }
 
   Future<void> _pickFromGallery() async {
-    final file = await _picker.pickImage(source: ImageSource.gallery);
+    final file = await _picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1280,
+      maxHeight: 1280,
+    );
     if (file == null) return;
     final bytes = await file.readAsBytes();
     await _runStillInference(
@@ -634,7 +644,7 @@ class _ScannerScreenState extends State<ScannerScreen>
                         ],
                       ),
 
-                      // Info Bar: Jumlah wajah, waktu inferensi Rust (ms), & tombol ke Halaman 2
+                      // Info Bar: Jumlah wajah & tombol ke Halaman 2
                       ListenableBuilder(
                         listenable: widget.appState,
                         builder: (context, _) {
@@ -644,11 +654,6 @@ class _ScannerScreenState extends State<ScannerScreen>
                               _InfoChip(
                                 icon: Icons.face_rounded,
                                 label: 'Wajah: ${_detections.length}',
-                              ),
-                              const SizedBox(width: 8),
-                              _InfoChip(
-                                icon: Icons.bolt_rounded,
-                                label: 'Rust: $_inferenceMs ms',
                               ),
                               const Spacer(),
                               FilledButton.tonalIcon(

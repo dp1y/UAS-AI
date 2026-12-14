@@ -1,13 +1,5 @@
 # Model Directory (`assets/models/`)
 
-Salin file model hasil export Google Colab (`notebooks/train_age_yolo.ipynb`) ke folder ini dengan nama persis:
-
-```text
-mobile_app/assets/models/best.onnx
-```
-
-Spesifikasi model yang diharapkan oleh Rust inference engine (`rust/src/api/yolo.rs`):
-- Format: ONNX (`opset=12`, `simplify=True`)
-- Input tensor: `[1, 3, 640, 640]` (`float32`, RGB ternormalisasi `[0.0, 1.0]`, letterbox padding `114`)
-- Output tensor: `[1, 6, 8400]` (`cx, cy, w, h, score_Under_13, score_13_Plus`)
-- Kelas: `0 = Under_13`, `1 = 13_Plus`
+Folder ini berisi 2 model ONNX (`opset=12`, `simplify=True`) yang dijalankan oleh Rust `tract-onnx` (`rust/src/api/yolo.rs`):
+- `face_det.onnx`: YOLO11n-face (`[1, 3, 480, 480]` -> `[1, 5, 4725]`) untuk deteksi wajah multi-skala di segala jarak.
+- `age_cls.onnx`: YOLO11n-cls (`[1, 3, 224, 224]` -> `[1, 2]`, `0: Under_13`, `1: 13_Plus`) yang dilatih di UTKFace untuk klasifikasi usia biner 13+.
