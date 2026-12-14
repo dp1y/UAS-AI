@@ -1,6 +1,6 @@
 # UAS-AI
 
-Aplikasi Android buat deteksi wajah dan klasifikasi kelayakan usia penonton film kategori 13+ (Under_13 vs 13_Plus) pakai YOLO11n dan Rust.
+Aplikasi Android buat deteksi wajah dan klasifikasi kelayakan usia penonton film kategori 13+ (Under_13 vs 13_Plus) pakai YOLO11n
 
 ## Gambaran Sistem
 
