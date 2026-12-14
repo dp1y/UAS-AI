@@ -1,0 +1,43 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.iml
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+dataset/
+age_13plus_run/
+runs/
+*.pt
+
+# Flutter / Dart
+mobile_app/.dart_tool/
+mobile_app/.flutter-plugins
+mobile_app/.flutter-plugins-dependencies
+mobile_app/.packages
+mobile_app/.pub-cache/
+mobile_app/.pub/
+mobile_app/build/
+mobile_app/android/.gradle/
+mobile_app/android/captures/
+mobile_app/android/local.properties
+mobile_app/android/**/GeneratedPluginRegistrant.java
+mobile_app/android/**/GeneratedPluginRegistrant.kt
+mobile_app/rust_builder/android/.gradle/
+mobile_app/rust_builder/cargokit/build_tool/.dart_tool/
+
+# Rust build outputs
+mobile_app/rust/target/
+*.so
+*.dll
+*.dylib
+
+# Note: keep mobile_app/assets/models/best.onnx tracked once exported from Colab,
+# or upload via GitHub Releases if file size is large (>50MB).
