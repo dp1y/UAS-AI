@@ -642,7 +642,7 @@ class _ScannerScreenState extends State<ScannerScreen>
                           return Row(
                             children: [
                               _InfoChip(
-                                icon: Icons.faces,
+                                icon: Icons.face_rounded,
                                 label: 'Wajah: ${_detections.length}',
                               ),
                               const SizedBox(width: 8),

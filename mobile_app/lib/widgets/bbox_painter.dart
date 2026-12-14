@@ -73,7 +73,8 @@ class BBoxPainter extends CustomPainter {
       const padV = 3.0;
       final pillW = tp.width + padH * 2;
       final pillH = tp.height + padV * 2;
-      final pillLeft = rect.left.clamp(0.0, math.max(0.0, size.width - pillW));
+      final pillLeft =
+          rect.left.clamp(0.0, math.max(0.0, size.width - pillW)).toDouble();
       final pillTop = rect.top >= pillH + 2 ? rect.top - pillH - 2 : rect.top + 2;
 
       final pillRect = Rect.fromLTWH(pillLeft, pillTop, pillW, pillH);
