@@ -1,5 +1,5 @@
 use std::io::Cursor;
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 use image::imageops::FilterType;
 use image::{Rgb, RgbImage};
@@ -9,7 +9,7 @@ const INPUT_SIZE: u32 = 640;
 const PAD_VALUE: f32 = 114.0 / 255.0;
 const NUM_CLASSES: usize = 2; // 0: Under_13, 1: 13_Plus
 
-static MODEL: OnceLock<SimplePlan<TypedFact, Box<dyn TypedOp>, Graph<TypedFact, Box<dyn TypedOp>>>> = OnceLock::new();
+static MODEL: OnceLock<Arc<TypedRunnableModel>> = OnceLock::new();
 
 #[derive(Debug, Clone)]
 pub struct DetectionBox {
@@ -169,7 +169,7 @@ fn run_inference(
         .map_err(|e| format!("Inferensi ONNX gagal: {e}"))?;
 
     let view = outputs[0]
-        .to_array_view::<f32>()
+        .to_plain_array_view::<f32>()
         .map_err(|e| format!("Output tensor bukan f32: {e}"))?;
 
     let shape = view.shape();
@@ -360,7 +360,7 @@ mod tests {
         assert!((meta.pad_y - 160.0).abs() < 1e-5);
 
         // Top padding row must equal RGB 114/255
-        let arr = tensor.to_array_view::<f32>().unwrap();
+        let arr = tensor.to_plain_array_view::<f32>().unwrap();
         assert!((arr[[0, 0, 0, 0]] - PAD_VALUE).abs() < 1e-5);
         // Content row at y=160 must be red (1.0, 0.0, 0.0)
         assert!((arr[[0, 0, 160, 0]] - 1.0).abs() < 1e-5);
