@@ -85,6 +85,16 @@ abstract class CargoKitBuildTask extends DefaultTask {
             environment "CARGOKIT_MIN_SDK_VERSION", minSdkVersion
             environment "CARGOKIT_TARGET_PLATFORMS", targetPlatforms.join(",")
             environment "CARGOKIT_JAVA_HOME", System.properties['java.home']
+            if (Os.isFamily(Os.FAMILY_WINDOWS) && System.getenv("CARGO_HOST_RUSTFLAGS") == null) {
+                def llvmDlltool = new File("${sdkDirectory}/ndk/${ndkVersion}/toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-dlltool.exe")
+                if (llvmDlltool.exists()) {
+                    environment "RUSTC_BOOTSTRAP", "1"
+                    environment "CARGO_UNSTABLE_HOST_CONFIG", "true"
+                    environment "CARGO_UNSTABLE_TARGET_APPLIES_TO_HOST", "true"
+                    environment "CARGO_TARGET_APPLIES_TO_HOST", "false"
+                    environment "CARGO_HOST_RUSTFLAGS", "-C dlltool=${llvmDlltool.absolutePath}"
+                }
+            }
         }
     }
 }
@@ -144,9 +154,9 @@ class CargoKitPlugin implements Plugin<Project> {
                 platforms = plugin.getTargetPlatforms().collect()
             }
 
-            // Same thing addFlutterDependencies does in flutter.gradle
-            if (buildType == "debug") {
-                platforms.add("android-x86")
+            // Only add fallback ABIs in debug when no explicit target platform was provided
+            if (buildType == "debug" && platforms.isEmpty()) {
+                platforms.add("android-arm64")
                 platforms.add("android-x64")
             }
 
@@ -174,10 +184,13 @@ class CargoKitPlugin implements Plugin<Project> {
                     targetPlatforms = platforms
                     pluginFile = CargoKitPlugin.file
                 }
+                def capType = buildType.capitalize()
                 def onTask = { newTask ->
-                    if (newTask.name == "merge${buildType.capitalize()}NativeLibs") {
+                    if (newTask.name == "merge${capType}NativeLibs" ||
+                        newTask.name == "copy${capType}JniLibsProjectOnly" ||
+                        newTask.name == "copy${capType}JniLibsProjectAndLocalJars") {
                         newTask.dependsOn task
-                        // Fix gradle 7.4.2 not picking up JNI library changes
+                        // Fix gradle 7.4.2+ / AGP 8+ not picking up JNI library changes in debug & release
                         newTask.outputs.upToDateWhen { false }
                     }
                 }
