@@ -27,6 +27,8 @@ class _ScannerScreenState extends State<ScannerScreen>
     with WidgetsBindingObserver {
   static const String _faceModelAssetPath = 'assets/models/face_det.onnx';
   static const String _ageModelAssetPath = 'assets/models/age_cls.onnx';
+  static const MethodChannel _hapticsChannel =
+      MethodChannel('com.uasai.mobile_app/haptics');
 
   _ScanMode _mode = _ScanMode.liveCamera;
 
@@ -241,7 +243,9 @@ class _ScannerScreenState extends State<ScannerScreen>
             _status != AccessStatus.denied ||
             now.difference(_lastVibrateTime).inMilliseconds >= 1500)) {
       _lastVibrateTime = now;
-      HapticFeedback.heavyImpact();
+      _hapticsChannel
+          .invokeMethod<void>('vibrateAlert')
+          .catchError((_) => HapticFeedback.vibrate());
     }
 
     setState(() {
