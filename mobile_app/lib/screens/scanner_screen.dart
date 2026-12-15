@@ -186,8 +186,8 @@ class _ScannerScreenState extends State<ScannerScreen>
     if (_mode != _ScanMode.liveCamera) return;
 
     final now = DateTime.now();
-    // ponytail: throttle live stream to ~8 FPS to prevent UI thermal throttling; drop if hardware handles 30 FPS.
-    if (now.difference(_lastFrameTime).inMilliseconds < 120) return;
+    // ponytail: minimal 30ms cooldown; _isInferencing already prevents frame queuing.
+    if (now.difference(_lastFrameTime).inMilliseconds < 30) return;
     if (image.planes.length < 3) return;
 
     _isInferencing = true;

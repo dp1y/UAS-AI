@@ -11,6 +11,9 @@ flutter_rust_bridge = "=2.13.0"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 tract-onnx = "0.23"
 
+[profile.dev]
+opt-level = 3
+
 [profile.release]
 opt-level = 3
 lto = "thin"
